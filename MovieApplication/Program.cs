@@ -1,9 +1,25 @@
-var builder = WebApplication.CreateBuilder(args);
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using MovieApplication.Data;
 
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDbContext<MovieApplicationContext>(options =>
+    options.UseMySql(
+        builder.Configuration.GetConnectionString("MovieApplicationDatabase"),
+        ServerVersion.AutoDetect(builder.Configuration.GetConnectionString("MovieApplicationDatabase"))
+    ));
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// 🔥 Auto-sync the database on startup 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<MovieApplicationContext>();
+    db.Database.Migrate();  // applies migrations automatically (will work with migrations)
+    //db.Database.EnsureCreated(); // creates the database if it does not exist (will NOT work with migrations)
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -22,6 +38,7 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Home}/{action=Index}/{id?}"
+    );
 
 app.Run();
