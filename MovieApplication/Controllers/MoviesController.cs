@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using MovieApplication.Data;
 using MovieApplication.Models;
+using X.PagedList;
+using X.PagedList.Extensions;
 
 namespace MovieApplication.Controllers
 {
@@ -20,9 +22,28 @@ namespace MovieApplication.Controllers
         }
 
         // GET: Movies
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? page)
         {
-            return View(await _context.Movie.ToListAsync());
+            var pageNumber = page ?? 1; // if no page was specified in the querystring, default to the first page (1)
+            int pageSize = 5;               // Show 5 movies per page
+                                            // Replace the following code in the Index action:
+                                            // var movies = await _context.Movie
+                                            //     .Include(m => m.Genre)
+                                            //     .OrderBy(m => m.Name)
+                                            //     .ToPagedList(pageNumber, pageSize);
+
+            // Query from EF Core
+            var moviesQuery = _context.Movie
+                .Include(m => m.Genre)
+                .OrderBy(m => m.Name);
+
+            // Execute the query (async)
+            var moviesList = await moviesQuery.ToListAsync();
+
+            // Apply pagination (sync)
+            var moviesPaged = moviesList.ToPagedList(pageNumber, pageSize);
+
+            return View(moviesPaged);
         }
 
         // GET: Movies/Details/5
@@ -34,6 +55,7 @@ namespace MovieApplication.Controllers
             }
 
             var movie = await _context.Movie
+                .Include(m => m.Genre)
                 .FirstOrDefaultAsync(m => m.Id == id);
             if (movie == null)
             {
@@ -46,6 +68,7 @@ namespace MovieApplication.Controllers
         // GET: Movies/Create
         public IActionResult Create()
         {
+            ViewData["GenreId"] = new SelectList(_context.Genre, "Id", "Name");
             return View();
         }
 
@@ -54,7 +77,7 @@ namespace MovieApplication.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Name")] Movie movie)
+        public async Task<IActionResult> Create([Bind("Id,Name,GenreId")] Movie movie)
         {
             if (ModelState.IsValid)
             {
@@ -62,6 +85,15 @@ namespace MovieApplication.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+            // 👇 Log validation errors
+            foreach (var entry in ModelState)
+            {
+                foreach (var error in entry.Value.Errors)
+                {
+                    Console.WriteLine($"ModelState Error in {entry.Key}: {error.ErrorMessage}");
+                }
+            }
+            ViewData["GenreId"] = new SelectList(_context.Genre, "Id", "Name", movie.GenreId);
             return View(movie);
         }
 
@@ -78,6 +110,7 @@ namespace MovieApplication.Controllers
             {
                 return NotFound();
             }
+            ViewData["GenreId"] = new SelectList(_context.Genre, "Id", "Name", movie.GenreId);
             return View(movie);
         }
 
@@ -86,7 +119,7 @@ namespace MovieApplication.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name")] Movie movie)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,GenreId")] Movie movie)
         {
             if (id != movie.Id)
             {
@@ -113,6 +146,7 @@ namespace MovieApplication.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
+            ViewData["GenreId"] = new SelectList(_context.Genre, "Id", "Name", movie.GenreId);
             return View(movie);
         }
 
@@ -125,6 +159,7 @@ namespace MovieApplication.Controllers
             }
 
             var movie = await _context.Movie
+                .Include(m => m.Genre)
                 .FirstOrDefaultAsync(m => m.Id == id);
             if (movie == null)
             {

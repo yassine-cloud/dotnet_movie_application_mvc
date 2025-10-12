@@ -36,7 +36,7 @@ namespace MovieApplication.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Customer");
+                    b.ToTable("Customer", (string)null);
                 });
 
             modelBuilder.Entity("MovieApplication.Models.Genre", b =>
@@ -51,7 +51,7 @@ namespace MovieApplication.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Genre");
+                    b.ToTable("Genre", (string)null);
                 });
 
             modelBuilder.Entity("MovieApplication.Models.Movie", b =>
@@ -62,12 +62,33 @@ namespace MovieApplication.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<Guid>("GenreId")
+                        .HasColumnType("char(36)");
+
                     b.Property<string>("Name")
                         .HasColumnType("longtext");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Movie");
+                    b.HasIndex("GenreId");
+
+                    b.ToTable("Movie", (string)null);
+                });
+
+            modelBuilder.Entity("MovieApplication.Models.Movie", b =>
+                {
+                    b.HasOne("MovieApplication.Models.Genre", "Genre")
+                        .WithMany("Movies")
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Genre");
+                });
+
+            modelBuilder.Entity("MovieApplication.Models.Genre", b =>
+                {
+                    b.Navigation("Movies");
                 });
 #pragma warning restore 612, 618
         }
