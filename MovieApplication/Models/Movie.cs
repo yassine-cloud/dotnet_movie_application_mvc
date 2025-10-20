@@ -4,10 +4,16 @@ namespace MovieApplication.Models
 {
     public class Movie
     {
+        public Movie() { 
+            Customers = new HashSet<Customer>();
+        }
+
         public int Id { get; set; }
         public string? Name { get; set; }
         [Display(Name = "Genre")]
         public Guid GenreId { get; set; }
         public Genre? Genre { get; set; }
+        public int CustomerId { get; set; }
+        public ICollection<Customer> Customers { get; set; }
     }
 }
