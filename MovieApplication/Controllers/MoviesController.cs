@@ -9,16 +9,21 @@ using MovieApplication.Data;
 using MovieApplication.Models;
 using X.PagedList;
 using X.PagedList.Extensions;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using System.IO;
 
 namespace MovieApplication.Controllers
 {
     public class MoviesController : Controller
     {
         private readonly MovieApplicationContext _context;
+        private readonly IWebHostEnvironment webHostEnvironment;
 
-        public MoviesController(MovieApplicationContext context)
+        public MoviesController(MovieApplicationContext context, IWebHostEnvironment env)
         {
             _context = context;
+            webHostEnvironment = env;
         }
 
         // GET: Movies
@@ -77,24 +82,38 @@ namespace MovieApplication.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Name,GenreId")] Movie movie)
+        public async Task<IActionResult> Create(MovieApplication.Models.MovieVM model)
         {
-            if (ModelState.IsValid)
+            if (model.photo == null)
+                return Content("File not uploaded");
+            try
             {
+                var imagesFolder = Path.Combine(webHostEnvironment.WebRootPath, "images");
+                if (!Directory.Exists(imagesFolder))
+                {
+                    Directory.CreateDirectory(imagesFolder);
+                }
+                var path = Path.Combine(imagesFolder, model.photo.FileName);
+                using (FileStream stream = new FileStream(path, FileMode.Create))
+                {
+                    await model.photo.CopyToAsync(stream);
+                }
+                model.movie.ImageFile = model.photo.FileName;
+                var movie = new Movie
+                {
+                    Name = model.movie.Name,
+                    GenreId = model.movie.GenreId,
+                    DateAjoutMovie = model.movie.DateAjoutMovie,
+                    ImageFile = model.photo.FileName,
+                };
                 _context.Add(movie);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            // 👇 Log validation errors
-            foreach (var entry in ModelState)
+            catch (Exception)
             {
-                foreach (var error in entry.Value.Errors)
-                {
-                    Console.WriteLine($"ModelState Error in {entry.Key}: {error.ErrorMessage}");
-                }
+                throw;
             }
-            ViewData["GenreId"] = new SelectList(_context.Genre, "Id", "Name", movie.GenreId);
-            return View(movie);
         }
 
         // GET: Movies/Edit/5

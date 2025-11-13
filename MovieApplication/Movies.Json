@@ -1,0 +1,12 @@
+[
+  {
+    "Id": 1,
+    "Name": "Movie 1",
+    "GenreId": "14468504-d7d1-4be9-a946-129142cdd4bd"
+  },
+  {
+    "Id": 2,
+    "Name": "Movie 2",
+    "GenreId": "14468504-d7d1-4be9-a946-129142cdd4bd"
+  }
+]

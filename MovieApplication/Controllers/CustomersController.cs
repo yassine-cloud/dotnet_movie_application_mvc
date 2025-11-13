@@ -22,7 +22,8 @@ namespace MovieApplication.Controllers
         // GET: Customers
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Customer.ToListAsync());
+            var movieApplicationContext = _context.Customer.Include(c => c.MembershipType);
+            return View(await movieApplicationContext.ToListAsync());
         }
 
         // GET: Customers/Details/5
@@ -34,6 +35,7 @@ namespace MovieApplication.Controllers
             }
 
             var customer = await _context.Customer
+                .Include(c => c.MembershipType)
                 .FirstOrDefaultAsync(m => m.Id == id);
             if (customer == null)
             {
@@ -46,6 +48,7 @@ namespace MovieApplication.Controllers
         // GET: Customers/Create
         public IActionResult Create()
         {
+            ViewData["MembershipTypeId"] = new SelectList(_context.Set<MembershipType>(), "Id", "Name");
             return View();
         }
 
@@ -54,7 +57,7 @@ namespace MovieApplication.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Name")] Customer customer)
+        public async Task<IActionResult> Create([Bind("Id,Name,MembershipTypeId")] Customer customer)
         {
             if (ModelState.IsValid)
             {
@@ -62,6 +65,12 @@ namespace MovieApplication.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+            // Ajout des erreurs du ModelState dans ViewBag
+            ViewBag.Errors = ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .ToList();
+            ViewData["MembershipTypeId"] = new SelectList(_context.Set<MembershipType>(), "Id", "Name", customer.MembershipTypeId);
             return View(customer);
         }
 
@@ -78,6 +87,7 @@ namespace MovieApplication.Controllers
             {
                 return NotFound();
             }
+            ViewData["MembershipTypeId"] = new SelectList(_context.Set<MembershipType>(), "Id", "Name", customer.MembershipTypeId);
             return View(customer);
         }
 
@@ -86,7 +96,7 @@ namespace MovieApplication.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name")] Customer customer)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,MembershipTypeId")] Customer customer)
         {
             if (id != customer.Id)
             {
@@ -113,6 +123,7 @@ namespace MovieApplication.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
+            ViewData["MembershipTypeId"] = new SelectList(_context.Set<MembershipType>(), "Id", "Name", customer.MembershipTypeId);
             return View(customer);
         }
 
@@ -125,6 +136,7 @@ namespace MovieApplication.Controllers
             }
 
             var customer = await _context.Customer
+                .Include(c => c.MembershipType)
                 .FirstOrDefaultAsync(m => m.Id == id);
             if (customer == null)
             {

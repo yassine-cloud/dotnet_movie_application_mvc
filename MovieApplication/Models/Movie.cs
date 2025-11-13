@@ -13,7 +13,9 @@ namespace MovieApplication.Models
         [Display(Name = "Genre")]
         public Guid GenreId { get; set; }
         public Genre? Genre { get; set; }
-        public int CustomerId { get; set; }
         public ICollection<Customer> Customers { get; set; }
+
+        public string? ImageFile { get; set; }
+        public DateTime? DateAjoutMovie { get; set; }
     }
 }

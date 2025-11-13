@@ -22,6 +22,52 @@ namespace MovieApplication.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("CustomerMovie", b =>
+                {
+                    b.Property<int>("CustomersId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MoviesId")
+                        .HasColumnType("int");
+
+                    b.HasKey("CustomersId", "MoviesId");
+
+                    b.HasIndex("MoviesId");
+
+                    b.ToTable("CustomerMovie");
+                });
+
+            modelBuilder.Entity("MovieApplication.Models.AuditLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Changes")
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("EntityKey")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("TableName")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AuditLog");
+                });
+
             modelBuilder.Entity("MovieApplication.Models.Customer", b =>
                 {
                     b.Property<int>("Id")
@@ -30,13 +76,18 @@ namespace MovieApplication.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("MembershipTypeId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("longtext");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Customer", (string)null);
+                    b.HasIndex("MembershipTypeId");
+
+                    b.ToTable("Customer");
                 });
 
             modelBuilder.Entity("MovieApplication.Models.Genre", b =>
@@ -51,7 +102,33 @@ namespace MovieApplication.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Genre", (string)null);
+                    b.ToTable("Genre");
+                });
+
+            modelBuilder.Entity("MovieApplication.Models.MembershipType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<float>("DiscountRate")
+                        .HasColumnType("float");
+
+                    b.Property<int>("DurationInMonth")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<float>("SignUpFee")
+                        .HasColumnType("float");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MembershipType");
                 });
 
             modelBuilder.Entity("MovieApplication.Models.Movie", b =>
@@ -62,8 +139,14 @@ namespace MovieApplication.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("DateAjoutMovie")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<Guid>("GenreId")
                         .HasColumnType("char(36)");
+
+                    b.Property<string>("ImageFile")
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Name")
                         .HasColumnType("longtext");
@@ -72,7 +155,33 @@ namespace MovieApplication.Migrations
 
                     b.HasIndex("GenreId");
 
-                    b.ToTable("Movie", (string)null);
+                    b.ToTable("Movie");
+                });
+
+            modelBuilder.Entity("CustomerMovie", b =>
+                {
+                    b.HasOne("MovieApplication.Models.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomersId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MovieApplication.Models.Movie", null)
+                        .WithMany()
+                        .HasForeignKey("MoviesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MovieApplication.Models.Customer", b =>
+                {
+                    b.HasOne("MovieApplication.Models.MembershipType", "MembershipType")
+                        .WithMany("Customers")
+                        .HasForeignKey("MembershipTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MembershipType");
                 });
 
             modelBuilder.Entity("MovieApplication.Models.Movie", b =>
@@ -89,6 +198,11 @@ namespace MovieApplication.Migrations
             modelBuilder.Entity("MovieApplication.Models.Genre", b =>
                 {
                     b.Navigation("Movies");
+                });
+
+            modelBuilder.Entity("MovieApplication.Models.MembershipType", b =>
+                {
+                    b.Navigation("Customers");
                 });
 #pragma warning restore 612, 618
         }
