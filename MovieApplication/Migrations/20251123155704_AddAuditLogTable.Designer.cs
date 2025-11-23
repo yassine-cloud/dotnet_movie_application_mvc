@@ -12,7 +12,7 @@ using MovieApplication.Data;
 namespace MovieApplication.Migrations
 {
     [DbContext(typeof(MovieApplicationContext))]
-    [Migration("20251113144701_AddAuditLogTable")]
+    [Migration("20251123155704_AddAuditLogTable")]
     partial class AddAuditLogTable
     {
         /// <inheritdoc />

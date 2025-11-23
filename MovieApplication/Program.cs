@@ -8,6 +8,10 @@ builder.Services.AddDbContext<MovieApplicationContext>(options =>
         builder.Configuration.GetConnectionString("MovieApplicationDatabase"),
         ServerVersion.AutoDetect(builder.Configuration.GetConnectionString("MovieApplicationDatabase"))
     ));
+
+// Register the AuditLogInterceptor as scoped (one per request)
+builder.Services.AddScoped<AuditLogInterceptor>();
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
@@ -18,7 +22,9 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<MovieApplicationContext>();
     db.Database.Migrate();  // applies migrations automatically (will work with migrations)
-    //db.Database.EnsureCreated(); // creates the database if it does not exist (will NOT work with migrations)
+    
+    // Seed movies from JSON if the Movie table is empty
+    MovieApplicationContext.SeedMoviesFromJsonIfEmpty(db);
 }
 
 // Configure the HTTP request pipeline.
