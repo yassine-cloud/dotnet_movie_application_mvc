@@ -76,6 +76,9 @@ namespace MovieApplication.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("IsSubsribed")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<int>("MembershipTypeId")
                         .HasColumnType("int");
 
@@ -150,6 +153,9 @@ namespace MovieApplication.Migrations
 
                     b.Property<string>("Name")
                         .HasColumnType("longtext");
+
+                    b.Property<int>("Stock")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 

@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MovieApplication.Data;
+using MovieApplication.Services.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<MovieApplicationContext>(options =>
@@ -11,6 +12,9 @@ builder.Services.AddDbContext<MovieApplicationContext>(options =>
 
 // Register the AuditLogInterceptor as scoped (one per request)
 builder.Services.AddScoped<AuditLogInterceptor>();
+
+// Register the MovieService
+builder.Services.AddScoped<IMovieService, ServiceMovie>();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();

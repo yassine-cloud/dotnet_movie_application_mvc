@@ -10,6 +10,7 @@ namespace MovieApplication.Models
 
         public int Id { get; set; }
         public string? Name { get; set; }
+        public int Stock {  get; set; } = 0;
         [Display(Name = "Genre")]
         public Guid GenreId { get; set; }
         public Genre? Genre { get; set; }
