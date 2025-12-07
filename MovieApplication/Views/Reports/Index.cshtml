@@ -1,0 +1,101 @@
+@{
+    ViewBag.Title = "Rapports et Statistiques";
+}
+
+<h2>@ViewBag.Title</h2>
+
+<div class="row">
+    <!-- Card 1: Films Action avec stock -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-film"></i> Films Action en stock</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Liste de tous les films du genre "Action" ayant un stock disponible.</p>
+            </div>
+            <div class="card-footer">
+                <a asp-action="ActionMoviesWithStock" class="btn btn-primary btn-sm">Voir le rapport</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2: Films ordonnés -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Films par date</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Films ordonnés par date d'ajout puis par titre alphabétique.</p>
+            </div>
+            <div class="card-footer">
+                <a asp-action="MoviesOrderedByDate" class="btn btn-success btn-sm">Voir le rapport</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3: Nombre de films -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Statistiques</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Nombre total de films dans la base de données.</p>
+            </div>
+            <div class="card-footer">
+                <a asp-action="MovieCount" class="btn btn-info btn-sm">Voir les stats</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 4: Clients abonnés -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-people-fill"></i> Clients VIP</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Clients abonnés à la newsletter avec remise supérieure à 10%.</p>
+            </div>
+            <div class="card-footer">
+                <a asp-action="SubscribedCustomers" class="btn btn-warning btn-sm">Voir les clients</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 5: Films avec genres -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-collection"></i> Catalogue complet</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Liste des films avec leur genre associé.</p>
+            </div>
+            <div class="card-footer">
+                <a asp-action="MoviesWithGenre" class="btn btn-secondary btn-sm">Voir le catalogue</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 6: Top genres -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-trophy"></i> Top Genres</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Les 3 genres les plus populaires avec le plus de films.</p>
+            </div>
+            <div class="card-footer">
+                <a asp-action="TopGenres" class="btn btn-danger btn-sm">Voir le classement</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-action="Index" asp-controller="Home" class="btn btn-outline-secondary">Retour à l'accueil</a>
+</div>

@@ -1,0 +1,17 @@
+@{
+    ViewBag.Title = "Nombre total de films";
+}
+
+<h2>@ViewBag.Title</h2>
+
+<div class="card">
+    <div class="card-body text-center">
+        <h1 class="display-1 text-primary">@ViewBag.Count</h1>
+        <p class="lead">Film(s) dans la base de données</p>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Index" asp-controller="Movies" class="btn btn-primary">Voir tous les films</a>
+    <a asp-action="Index" asp-controller="Reports" class="btn btn-secondary">Retour aux rapports</a>
+</div>

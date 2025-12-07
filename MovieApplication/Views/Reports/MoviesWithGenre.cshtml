@@ -1,0 +1,40 @@
+@model List<MovieApplication.Services.Services.MovieGenreDto>
+
+@{
+    ViewBag.Title = "Films avec leur genre";
+}
+
+<h2>@ViewBag.Title</h2>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-info">
+        <p>Aucun film trouvé.</p>
+    </div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Titre du film</th>
+                <th>Genre</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.MovieTitle</td>
+                    <td><span class="badge bg-info">@item.GenreName</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p class="text-muted">Total: @Model.Count film(s)</p>
+}
+
+<div class="mt-3">
+    <a asp-action="Index" asp-controller="Movies" class="btn btn-secondary">Retour à la liste des films</a>
+</div>

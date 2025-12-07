@@ -12,6 +12,12 @@ namespace MovieApplication.Controllers
             _movieService = movieService;
         }
 
+        // Page d'accueil des rapports
+        public IActionResult Index()
+        {
+            return View();
+        }
+
         // Liste tous les films "Action" avec stock > 0
         public IActionResult ActionMoviesWithStock()
         {

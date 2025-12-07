@@ -105,6 +105,7 @@ namespace MovieApplication.Controllers
                     GenreId = model.movie.GenreId,
                     DateAjoutMovie = model.movie.DateAjoutMovie,
                     ImageFile = model.photo.FileName,
+                    Stock = model.movie.Stock
                 };
                 _context.Add(movie);
                 await _context.SaveChangesAsync();
@@ -138,7 +139,7 @@ namespace MovieApplication.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,GenreId")] Movie movie)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,GenreId,Stock,DateAjoutMovie,ImageFile")] Movie movie, IFormFile photo)
         {
             if (id != movie.Id)
             {
@@ -149,6 +150,30 @@ namespace MovieApplication.Controllers
             {
                 try
                 {
+                    // Handle image upload if a new file is provided
+                    if (photo != null && photo.Length > 0)
+                    {
+                        var imagesFolder = Path.Combine(webHostEnvironment.WebRootPath, "images");
+                        if (!Directory.Exists(imagesFolder))
+                        {
+                            Directory.CreateDirectory(imagesFolder);
+                        }
+                        
+                        // Generate unique filename to avoid conflicts
+                        var uniqueFileName = Path.GetFileNameWithoutExtension(photo.FileName) 
+                            + "_" + Guid.NewGuid().ToString().Substring(0, 8) 
+                            + Path.GetExtension(photo.FileName);
+                        
+                        var path = Path.Combine(imagesFolder, uniqueFileName);
+                        
+                        using (FileStream stream = new FileStream(path, FileMode.Create))
+                        {
+                            await photo.CopyToAsync(stream);
+                        }
+                        
+                        movie.ImageFile = uniqueFileName;
+                    }
+                    
                     _context.Update(movie);
                     await _context.SaveChangesAsync();
                 }
