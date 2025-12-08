@@ -2,6 +2,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using MovieApplication.Data;
 using MovieApplication.Services.Services;
+using MovieApplication.Repositories.Interfaces;
+using MovieApplication.Repositories;
+using MovieApplication.Services.Interfaces;
+using MovieApplication.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<MovieApplicationContext>(options =>
@@ -13,7 +17,25 @@ builder.Services.AddDbContext<MovieApplicationContext>(options =>
 // Register the AuditLogInterceptor as scoped (one per request)
 builder.Services.AddScoped<AuditLogInterceptor>();
 
-// Register the MovieService
+// ===== REPOSITORY PATTERN REGISTRATION =====
+
+// Register Generic Repository
+builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
+// Register Specific Repositories
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
+builder.Services.AddScoped<IGenreRepository, GenreRepository>();
+builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+
+// Register Unit of Work
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+// Register Services that use Repository Pattern
+builder.Services.AddScoped<IMovieServiceRepository, MovieServiceRepository>();
+
+// ===== EXISTING SERVICES ===== */
+
+// Register the MovieService (LINQ)
 builder.Services.AddScoped<IMovieService, ServiceMovie>();
 
 // Add services to the container.
